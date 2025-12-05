@@ -122,6 +122,18 @@ link = function(asm_code, c_codecode, current, permanent) {
 
 render = function(data) {
   var asm_code, c_codecode;
+  // Clear previous connections and canvases to prevent memory leaks
+  if (codeb != null) {
+    codeb = null;
+  }
+  if (pcodeb != null) {
+    pcodeb = null;
+  }
+  $("#connection").remove();
+  $("#pconnection").remove();
+  $({".glow"}).removeClass("glow");
+  $({".pglow"}).removeClass("pglow");
+
   if (data.error != null) {
     $("#code").html("");
     $("#compile").button('reset');
@@ -138,22 +150,27 @@ render = function(data) {
       "overflow": "auto",
       height: $(window).height() - 100
     });
-    pcodeb = null;
-    codeb = null;
     c_codecode.css({
       "overflow": "auto",
       height: $(window).height() - 100
     });
-    asm_code.scroll(function() {
-      if (codeb != null) codeb.update();
-      if (pcodeb != null) return pcodeb.update();
-    });
-    c_codecode.scroll(function() {
-      if (codeb != null) codeb.update();
-      if (pcodeb != null) return pcodeb.update();
-    });
+    
+    // Debounce scroll events to improve performance
+    var scrollTimeout;
+    function debouncedUpdate() {
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(function() {
+        if (codeb != null) codeb.update();
+        if (pcodeb != null) pcodeb.update();
+      }, 10);
+    }
+    
+    asm_code.scroll(debouncedUpdate);
+    c_codecode.scroll(debouncedUpdate);
+    
     $("#code").append(c_codecode);
     $("#code").append(asm_code);
+    
     $.each(data.code, function(k, v) {
       var code_block;
       code_block = $("<pre></pre>");
@@ -163,38 +180,46 @@ render = function(data) {
       code_block.addClass("sh_cpp code" + k);
       c_codecode.append(code_block);
     });
+    
     $.each(data.asm, function(k, v) {
       $.each(v, function(k2, v2) {
         var asm_block;
         asm_block = $("<pre></pre>");
         asm_block.text(v2);
         asm_block.addClass("sh_asm link" + k2);
-        return asm_code.append(asm_block);
+        asm_code.append(asm_block);
       });
     });
+    
     c_codecode.find("pre").click(function() {
       var el, first, k2;
       link(asm_code, c_codecode, this, true);
       k2 = $(this).data("id") + 1;
       el = this;
-      first = $(".link" + k2).first();
+      first = $({".link" + k2}).first();
       if (first.length > 0) {
-        return asm_code.animate({
+        asm_code.animate({
           scrollTop: first.offset().top - asm_code.offset().top + asm_code.scrollTop() - $(this).offset().top + asm_code.offset().top
         }, 1);
       }
     });
+    
+    // Add hover event listeners
+    c_codecode.find("pre").hover(function() {
+      link(asm_code, c_codecode, this, false);
+    }, function() {
+      if (codeb != null) {
+        codeb = null;
+        $({".glow"}).removeClass("glow");
+        $("#connection").remove();
+      }
+    });
   }
-  c_codecode.find("pre").hover(function() {
-    return link(asm_code, c_codecode, this, false);
-  }, function() {
-    codeb = null;
-    $(".glow").removeClass("glow");
-    $("#connection").remove();
-  });
+  
   sh_highlightDocument();
   $("#compile").button('reset');
-  return $('html, body').animate({
+  
+  $('html, body').animate({
     scrollTop: $("#code").offset().top - 10
   }, 380);
 };
@@ -223,9 +248,32 @@ $(function() {
     $("#lang_" + lang).attr("checked", "checked");
     return $.get("code/" + programm + ".html", function(data) {
       $("#ccode").val(data);
+      updateHighlight();
       return $("#loadcode").button('reset');
     });
   });
+  
+  // Copy code functionality
+  $("#copy-code").click(function() {
+    var textarea = $("#ccode");
+    textarea.select();
+    document.execCommand('copy');
+  });
+  
+  // Paste code functionality
+  $("#paste-code").click(function() {
+    var textarea = $("#ccode");
+    textarea.focus();
+    document.execCommand('paste');
+    setTimeout(updateHighlight, 100);
+  });
+  
+  // Clear code functionality
+  $("#clear-code").click(function() {
+    $("#ccode").val('');
+    updateHighlight();
+  });
+  
   $("#compile").click(function(e) {
     $(this).button('loading');
     $.post("/compile", $("form").serialize(), function(response) {
@@ -233,6 +281,35 @@ $(function() {
     });
     return false;
   });
+  
+  // Real-time syntax highlighting
+  $("#ccode").on('input', updateHighlight);
+  
+  function updateHighlight() {
+    var code = $("#ccode").val();
+    var highlightPre = $("#code-highlight");
+    
+    // Escape HTML characters
+    code = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    
+    // Set the code to the highlight pre
+    highlightPre.html(code);
+    
+    // Remove existing sh classes
+    highlightPre.removeClass('sh_c sh_cpp sh_sourceCode');
+    
+    // Add the appropriate sh class based on the selected language
+    var language = $("input[name=language]:checked").val();
+    if (language === 'c') {
+      highlightPre.addClass('sh_c sh_sourceCode');
+    } else {
+      highlightPre.addClass('sh_cpp sh_sourceCode');
+    }
+    
+    // Highlight the code
+    sh_highlightDocument();
+  }
+  
   updateCompileString();
   $("#compilation-form").change(updateCompileString);
 });
