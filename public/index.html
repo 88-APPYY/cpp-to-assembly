@@ -29,13 +29,16 @@
 <!-- This code is taken from http://twitter.github.com/bootstrap/examples/hero.html -->
 <div class="container">
     <!-- Main hero unit for a primary marketing message or call to action -->
-    <div class="hero-unit" id="main">
-        <h1>C/C++ to Assembly v2</h1>
-        <p>
-            Just paste your C or C++ code and see how each line is translated into assembly by gcc (GNU Compiler Collection).
+    <div class="jumbotron" id="main">
+        <h1>C/C++ to Assembly</h1>
+        <p class="lead">
+            只需粘贴您的 C 或 C++ 代码，即可查看每行代码如何被 gcc (GNU Compiler Collection) 翻译成汇编代码。
         </p>
         <p>
-            The source code is available on <a href="https://github.com/ynh/cpp-to-assembly">GitHub</a>
+            该工具支持多种编译选项，包括优化级别、汇编语法风格和编译标准等。
+        </p>
+        <p>
+            项目源代码可在 <a href="https://github.com/ynh/cpp-to-assembly">GitHub</a> 上找到。
         </p>
         <pre id="error" style="display:none" class="alert alert-error">
         </pre>
@@ -76,7 +79,8 @@
     <hr>
     <footer>
     <p>
-        &copy; ynh - Powered by Node.js
+        C/C++ to Assembly v2 | Powered by Node.js | 
+        <a href="https://github.com/ynh/cpp-to-assembly">GitHub 源码</a>
     </p>
     </footer>
 </div>
@@ -85,6 +89,7 @@
 <script>window.jQuery || document.write('<script src="javascripts/vendor/jquery.js"><\/script>')</script>
 <script src="/javascripts/vendor/bootstrap.min.js"></script>
 <script type="text/javascript" src="/javascripts/vendor/raphael-min.js"></script>
+<script type="text/javascript" src="/javascripts/vendor/clipboard.min.js"></script>
 <script type="text/javascript" src="/javascripts/app.js"></script>
 <script type="text/javascript" src="/javascripts/sh_main.min.js"></script>
 <script type="text/javascript" src="/javascripts/sh_cpp.min.js"></script>
