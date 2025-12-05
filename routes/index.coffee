@@ -60,50 +60,78 @@ exports.error404 = (req, res)->
   res.status(404)
   res.render('404', { title: 'C/C++ to Assembly' })
 
-exports.indexpost = (req, res)->
-	optimize=if req.body.optimize? then "-O2" else ""
+exports.indexpost = (req, res)->	# Handle optimization levels
+	optimize = ""
+	if req.body.optimize? and req.body.optimize != "0"
+		optimize = "-O#{req.body.optimize}"
 	lang=if req.body.language=="c" then "c" else "cpp"
 
-	# generate file name
-	fileid=Math.floor(Math.random()*1000000001)
-	compiler=if req.body.arm then "arm-linux-gnueabi-g++-4.6" else "gcc"
+	# generate file name with more uniqueness to avoid conflicts
+	fileid=Date.now() + "-" + Math.floor(Math.random()*1000000)
+	# Use appropriate compiler based on language and architecture
+	if req.body.arm
+		compiler = if lang == "c" then "arm-linux-gnueabi-gcc-4.6" else "arm-linux-gnueabi-g++-4.6"
+	else
+		compiler = if lang == "c" then "gcc" else "g++"
 	asm=if req.body.intel_asm then "-masm=intel" else ""
 
+	# Update allowed standards to include new options
 	allowedstandards = [
+		'c99'
+		'c11'
 		'c++11'
 		'c++14'
-		'c99'
+		'c++17'
 	]
 
 	if allowedstandards.indexOf(req.body.standard) > -1
 		standard = req.body.standard
 	else
-		standard = 'c99'
+		# Default to c99 for C and c++11 for C++
+		standard = if lang == "c" then 'c99' else 'c++11'
 
-	#Write input to file
-	fs.writeFile "/tmp/test#{fileid}.#{lang}", req.body.ccode, (err)->
+	# File paths
+	inputFilePath = "/tmp/test#{fileid}.#{lang}"
+	objectFilePath = "test#{fileid}.o"
+
+	# Cleanup function to ensure all temporary files are deleted
+	cleanup = ()->
+		# Delete input file
+		fs.unlink inputFilePath, (err)->
+			# Ignore errors if file doesn't exist
+		# Delete object file
+		fs.unlink objectFilePath, (err)->
+			# Ignore errors if file doesn't exist
+
+	#Write input to file with error handling
+	fs.writeFile inputFilePath, req.body.ccode, (err)->
 		if err
+			cleanup()
 			res.json({error:"Server Error: unable to write to temp directory"})
 		else
-			# execute GCC
+			# execute GCC with timeout and buffer limits
 			compilecmd = "c-preload/compiler-wrapper #{compiler} #{asm} " +
-										"-std=#{standard} -c #{optimize} -Wa,-ald " +
-										"-g /tmp/test#{fileid}.#{lang}"
+							"-std=#{standard} -c #{optimize} -Wa,-ald " +
+							"-g #{inputFilePath}"
 			exec compilecmd,
-				{timeout:10000,maxBuffer: 1024 * 1024*10},
+				{timeout:15000, maxBuffer: 1024 * 1024 * 15},
 				(error, stdout, stderr)->
+					# Always cleanup temporary files
+					cleanup()
+					
 					if error?
-						# send error message to the client
-						res.json({error:error.toString()})
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+						# Improved error message with stderr
+						errorMessage = error.toString()
+						if stderr and stderr.trim()
+							errorMessage += "\n\nCompiler Output:\n" + stderr.trim()
+						res.json({error: errorMessage})
+					else if not stdout or stdout.trim() == ""
+						# Handle empty output case
+						res.json({error: "Compiler returned empty output. Please check your code."})
 					else
-						# parse standard output
-						blocks=decodeCode(stdout,req.body.ccode)
-
-						# send result as json to the client
-						res.json(blocks)
-
-						# clean up
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+						try
+							# parse standard output with error handling
+							blocks = decodeCode(stdout, req.body.ccode)
+							res.json(blocks)
+						catch parseError
+							res.json({error: "Error parsing compiler output: " + parseError.toString()})

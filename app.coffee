@@ -1,10 +1,11 @@
-cluster = require('cluster')
-numCPUs = require('os').cpus().length
+# 使用单进程避免端口冲突问题
+# cluster = require('cluster')
+# numCPUs = require('os').cpus().length
 
-if cluster.isMaster
-  for i in [1..numCPUs]
-    cluster.fork()
-else
+# if cluster.isMaster
+#   for i in [1..numCPUs]
+#     cluster.fork()
+# else
   express = require('express')
   routes = require('./routes')
   http = require('http')
@@ -13,7 +14,7 @@ else
   app = express()
 
   app.configure ()->
-    app.set('port', process.env.PORT || 8080)
+    app.set('port', process.env.PORT || 8081)
     app.set('views', __dirname + '/views')
     app.set('view engine', 'ejs')
     app.use(express.favicon())
@@ -25,6 +26,12 @@ else
     app.use(app.router)
     app.use(require('stylus').middleware(__dirname + '/public'))
     app.use(express.static(path.join(__dirname, 'public')))
+    # Disable caching to prevent fresh module error
+    app.use (req, res, next) ->
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
+      res.setHeader('Pragma', 'no-cache')
+      res.setHeader('Expires', '0')
+      next()
     app.use routes.error404
 
   #app.configure 'development', ()->

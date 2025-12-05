@@ -1,4 +1,4 @@
-var AsmBlock, CodeBlock, LineCanvas, codeb, link, pcodeb, render, updateCompileString;
+var AsmBlock, CodeBlock, LineCanvas, codeb, link, pcodeb, render, updateCompileString, highlightCode;
 
 CodeBlock = (function() {
 
@@ -184,14 +184,16 @@ render = function(data) {
         }, 1);
       }
     });
+    
+    // Move hover event handler inside the else block to ensure c_codecode exists
+    c_codecode.find("pre").hover(function() {
+      return link(asm_code, c_codecode, this, false);
+    }, function() {
+      codeb = null;
+      $(".glow").removeClass("glow");
+      $("#connection").remove();
+    });
   }
-  c_codecode.find("pre").hover(function() {
-    return link(asm_code, c_codecode, this, false);
-  }, function() {
-    codeb = null;
-    $(".glow").removeClass("glow");
-    $("#connection").remove();
-  });
   sh_highlightDocument();
   $("#compile").button('reset');
   return $('html, body').animate({
@@ -199,40 +201,211 @@ render = function(data) {
   }, 380);
 };
 
+// Real-time syntax highlighting
+highlightCode = function() {
+  var code = $('#ccode').val();
+  var lang = $('input[name=language]:checked').val();
+  var codeHighlight = $('#code-highlight');
+  
+  // Update language class
+  codeHighlight.removeClass('sh_c sh_cpp').addClass(lang === 'c' ? 'sh_c' : 'sh_cpp');
+  
+  // Escape HTML and set code
+  codeHighlight.text(code);
+  
+  // Re-apply syntax highlighting safely
+  try {
+    // Clear previous highlighting
+    codeHighlight.find('.sh_sourceCode').remove();
+    
+    // Only highlight if there's code to highlight
+    if (code.trim() !== '') {
+      sh_highlightElement(codeHighlight[0]);
+    }
+  } catch (error) {
+    // Handle highlighting errors gracefully
+    console.log('Syntax highlighting error:', error);
+  }
+};
+
+// Copy code to clipboard
+$('#copy-code').click(function() {
+  var code = $('#ccode');
+  code.select();
+  
+  try {
+    var successful = document.execCommand('copy');
+    if (successful) {
+      var originalText = $(this).html();
+      $(this).html('<i class="icon-ok"></i> Copied');
+      $(this).addClass('btn-success');
+      
+      setTimeout(function() {
+        $('#copy-code').html(originalText);
+        $('#copy-code').removeClass('btn-success');
+      }, 2000);
+    }
+  } catch (err) {
+    alert('Copy failed. Please copy manually.');
+  }
+});
+
+// Paste code from clipboard
+$('#paste-code').click(function() {
+  var code = $('#ccode');
+  code.focus();
+  
+  // Modern clipboard API (if available)
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.readText()
+      .then(function(text) {
+        code.val(text);
+        highlightCode();
+      })
+      .catch(function(err) {
+        alert('Paste failed. Please paste manually.');
+      });
+  } else {
+    alert('Please use Ctrl+V to paste code.');
+  }
+});
+
+// Clear code
+$('#clear-code').click(function() {
+  if (confirm('Are you sure you want to clear the code?')) {
+    $('#ccode').val('');
+    highlightCode();
+  }
+});
+
+// Update syntax highlighting when code changes
+$('#ccode').on('input', function() {
+  highlightCode();
+});
+
+// Update syntax highlighting when language changes
+$('input[name=language]').change(function() {
+  highlightCode();
+});
+
 updateCompileString = function() {
   var compilestring = '';
-  compilestring += $("input[name=arm]").is(":checked") ? "arm-linux-gnueabi-g++-4.6 " : "gcc ";
-  compilestring += $("input[name='intel_asm']").is(":checked") ? "-masm=intel " : "";
-  compilestring += "-std=" + $("select[name='standard']").val() + " ";
-  compilestring += "-c ";
-  compilestring += $("input[name='optimize']").is(":checked") ? "-O2 " : "";
-  compilestring += "-Wa,-ald -g ";
-  compilestring += "myCode." + $("input[name=language]:checked").val();
+  var lang = $('input[name=language]:checked').val();
+  var standard = $('select[name=standard]').val();
+  var optimize = $('select[name=optimize]').val();
+  var isArm = $('input[name=arm]').is(':checked');
+  var isIntelAsm = $('input[name=intel_asm]').is(':checked');
+  
+  // Compiler command
+  if (isArm) {
+    compilestring += lang === 'c' ? 'arm-linux-gnueabi-gcc-4.6 ' : 'arm-linux-gnueabi-g++-4.6 ';
+  } else {
+    compilestring += lang === 'c' ? 'gcc ' : 'g++ ';
+  }
+  
+  // Intel ASM syntax
+  if (isIntelAsm) {
+    compilestring += '-masm=intel ';
+  }
+  
+  // Compilation standard
+  compilestring += '-std=' + standard + ' ';
+  
+  // Optimization level
+  if (optimize !== '0') {
+    compilestring += '-O' + optimize + ' ';
+  }
+  
+  // Other flags
+  compilestring += '-c ';
+  compilestring += '-Wa,-ald -g ';
+  
+  // Input file
+  compilestring += 'myCode.' + lang;
 
   $('#compilation_string').html(compilestring);
 };
 
 $(function() {
   $("#fileselect").dropdown();
+  
+  // Load sample code
   $("#fileselect li a").click(function(event) {
     var lang, programm;
     event.preventDefault();
     $("#loadcode").button('loading');
     programm = $(this).data("programm");
     lang = $(this).data("lang");
-    $("#lang_" + lang).attr("checked", "checked");
-    return $.get("code/" + programm + ".html", function(data) {
+    
+    // Set language
+    $("#lang_" + lang).prop("checked", true);
+    
+    // Load code from file
+    $.get("code/" + programm + ".html", function(data) {
       $("#ccode").val(data);
-      return $("#loadcode").button('reset');
+      highlightCode(); // Apply syntax highlighting
+      $("#loadcode").button('reset');
+    }).fail(function() {
+      alert('Failed to load sample code.');
+      $("#loadcode").button('reset');
     });
   });
+  
+  // Compile code
   $("#compile").click(function(e) {
+    var code = $('#ccode').val().trim();
+    
+    // Validate code
+    if (!code) {
+      alert('Please enter or load some code first.');
+      return false;
+    }
+    
     $(this).button('loading');
+    
+    // Hide previous results and errors
+    $("#code").html('');
+    $("#error").hide();
+    
+    // Send compilation request
     $.post("/compile", $("form").serialize(), function(response) {
-      return render(response);
+      render(response);
+    }).fail(function(jqXHR) {
+      var errorMessage = 'Compilation failed. Please check your code and settings.';
+      if (jqXHR.responseText) {
+        errorMessage = jqXHR.responseText;
+      }
+      
+      $("#error").text(errorMessage).show();
+      $('html, body').animate({
+        scrollTop: $("#error").offset().top - 100
+      }, 380);
+      
+      $("#compile").button('reset');
     });
+    
     return false;
   });
+  
+  // Initialize
   updateCompileString();
-  $("#compilation-form").change(updateCompileString);
+  highlightCode(); // Initial syntax highlighting
+  
+  // Update compile string when form changes
+  $("#compilation-form").change(function() {
+    updateCompileString();
+    // If language changed, update syntax highlighting
+    if ($(this).attr('name') === 'language') {
+      highlightCode();
+    }
+  });
+  
+  // Set initial code if empty
+  if ($('#ccode').val().trim() === '') {
+    // Load hello world example by default
+    $.get("code/helloworld.html", function(data) {
+      $("#ccode").val(data);
+      highlightCode();
+    });
+  }
 });
