@@ -41,35 +41,73 @@
         </pre>
         <form id="compilation-form" method="post">
 
-            <h4 style="float:left">Paste your own code or</h4>  <div class="btn-group"  style="float:left">
-                <button class="btn dropdown-toggle" data-toggle="dropdown" id="loadcode" autocomplete="off">Load sample code <span class="caret"></span></button>
-                <ul class="dropdown-menu" id="fileselect">
-                  <li><a href="#" data-programm="helloworld" data-lang="c">Hello World C programm</a></li>
-                  <li><a href="#" data-programm="bubble" data-lang="c">C Bubble sort</a></li>
-                  <li><a href="#" data-programm="loop" data-lang="c">Simple loop</a></li>
-                </ul>
-              </div>
-            <textarea name="ccode" id="ccode" style="height: 500px; width: 100%; font-family: monospace;"></textarea>
-            Current compilation command: <code id="compilation_string"></code>
-            <label class="radio">
-            <input type="radio" name="language" id="lang_c" value="c" checked>
-            GNU GCC C </label>
-            <label class="radio">
-            <input type="radio" name="language" id="lang_cpp" value="cpp">GNU GCC C++ </label>
-            <label class="checkbox">
-            <input type="checkbox" value="1" name="optimize"/> Optimize (-O2) works only with simple code</label>
-            <label class="checkbox"><input type="checkbox" value="1" name="arm"/> Use ARM</label>
-            <label class="checkbox"><input type="checkbox" value="1" name="intel_asm"/> Use Intel ASM</label>
-            <label>
-                Compilation standard
-                <select name="standard">
-                    <option value="c99">c99</option>
-                    <option value="c++11">c++11</option>
-                    <option value="c++14">c++14</option>
-                </select>
-            </label>
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>Paste your own code or</h4>
+                </div>
+                <div class="col-md-6 text-right">
+                    <div class="btn-group">
+                        <button class="btn" id="copy-code" autocomplete="off">Copy</button>
+                        <button class="btn" id="paste-code" autocomplete="off">Paste</button>
+                        <button class="btn" id="clear-code" autocomplete="off">Clear</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn dropdown-toggle" data-toggle="dropdown" id="loadcode" autocomplete="off">Load sample code <span class="caret"></span></button>
+                        <ul class="dropdown-menu" id="fileselect">
+                          <li><a href="#" data-programm="helloworld" data-lang="c">Hello World C programm</a></li>
+                          <li><a href="#" data-programm="bubble" data-lang="c">C Bubble sort</a></li>
+                          <li><a href="#" data-programm="loop" data-lang="c">Simple loop</a></li>
+                        </ul>
+                      </div>
+                </div>
+            </div>
+            <div id="code-editor-container" style="position: relative; margin-top: 10px;">
+                <textarea name="ccode" id="ccode" style="height: 500px; width: 100%; font-family: monospace; font-size: 14px; line-height: 1.5;"></textarea>
+                <pre id="code-highlight" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: 0; padding: 6px 12px; font-family: monospace; font-size: 14px; line-height: 1.5; background: transparent; color: transparent; pointer-events: none; overflow: hidden;"></pre>
+            </div>
+            <div class="row" style="margin-top: 10px;">
+                <div class="col-md-12">
+                    Current compilation command: <code id="compilation_string"></code>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 10px;">
+                <div class="col-md-6">
+                    <label class="radio">
+                        <input type="radio" name="language" id="lang_c" value="c" checked>
+                        GNU GCC C 
+                    </label>
+                    <label class="radio">
+                        <input type="radio" name="language" id="lang_cpp" value="cpp">
+                        GNU GCC C++ 
+                    </label>
+                    <label>
+                        Compilation standard
+                        <select name="standard">
+                            <option value="c99">c99</option>
+                            <option value="c++11">c++11</option>
+                            <option value="c++14">c++14</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="col-md-6">
+                    <label class="checkbox">
+                        <input type="checkbox" value="1" name="optimize"/> 
+                        Optimize (-O2) works only with simple code
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" value="1" name="arm"/> 
+                        Use ARM
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" value="1" name="intel_asm"/> 
+                        Use Intel ASM
+                    </label>
+                </div>
+            </div>
         </form>
-        <button id="compile" class="btn btn-primary btn-large" data-loading-text="Code is compiling..." autocomplete="off">Translate Code to Assembly</button>
+        <button id="compile" class="btn btn-primary btn-large" data-loading-text="Code is compiling..." autocomplete="off" style="margin-top: 10px;">
+            Translate Code to Assembly
+        </button>
     </div>
     <div id="code" class="row">
     </div>

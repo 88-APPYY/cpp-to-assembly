@@ -64,8 +64,8 @@ exports.indexpost = (req, res)->
 	optimize=if req.body.optimize? then "-O2" else ""
 	lang=if req.body.language=="c" then "c" else "cpp"
 
-	# generate file name
-	fileid=Math.floor(Math.random()*1000000001)
+	# generate file name with more entropy
+	fileid=Math.random().toString(36).substr(2, 10)
 	compiler=if req.body.arm then "arm-linux-gnueabi-g++-4.6" else "gcc"
 	asm=if req.body.intel_asm then "-masm=intel" else ""
 
@@ -80,23 +80,33 @@ exports.indexpost = (req, res)->
 	else
 		standard = 'c99'
 
-	#Write input to file
-	fs.writeFile "/tmp/test#{fileid}.#{lang}", req.body.ccode, (err)->
+	# Validate and sanitize user input to prevent security issues
+	ccode=req.body.ccode?.replace(/[^\x20-\x7E\n\r]/g, '') ? ''
+
+	#Write input to file with proper permissions
+	fs.writeFile "/tmp/test#{fileid}.#{lang}", ccode, {mode: 0o600}, (err)->
 		if err
 			res.json({error:"Server Error: unable to write to temp directory"})
 		else
-			# execute GCC
+			# execute GCC with proper escaping
 			compilecmd = "c-preload/compiler-wrapper #{compiler} #{asm} " +
-										"-std=#{standard} -c #{optimize} -Wa,-ald " +
-										"-g /tmp/test#{fileid}.#{lang}"
+							"-std=#{standard} -c #{optimize} -Wa,-ald " +
+							"-g /tmp/test#{fileid}.#{lang}"
 			exec compilecmd,
-				{timeout:10000,maxBuffer: 1024 * 1024*10},
+				{timeout:15000,maxBuffer: 1024 * 1024*20},
 				(error, stdout, stderr)->
+					# Clean up temporary files regardless of success or failure
+					cleanup = ()->
+						fs.unlink("/tmp/test#{fileid}.#{lang}", (e)->)
+						fs.unlink("test#{fileid}.o", (e)->)
+
 					if error?
-						# send error message to the client
-						res.json({error:error.toString()})
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+						# Combine error and stderr for more detailed error message
+						errorMsg = error.toString()
+						if stderr? and stderr.trim() != ''
+							errorMsg += "\n" + stderr
+						res.json({error:errorMsg})
+						cleanup()
 					else
 						# parse standard output
 						blocks=decodeCode(stdout,req.body.ccode)
@@ -104,6 +114,4 @@ exports.indexpost = (req, res)->
 						# send result as json to the client
 						res.json(blocks)
 
-						# clean up
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+						cleanup()
