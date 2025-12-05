@@ -81,22 +81,23 @@ exports.indexpost = (req, res)->
 		standard = 'c99'
 
 	#Write input to file
-	fs.writeFile "/tmp/test#{fileid}.#{lang}", req.body.ccode, (err)->
+	tmpDir = process.env.TEMP || process.env.TMP || '/tmp'
+	fs.writeFile "#{tmpDir}/test#{fileid}.#{lang}", req.body.ccode, (err)->
 		if err
 			res.json({error:"Server Error: unable to write to temp directory"})
 		else
 			# execute GCC
 			compilecmd = "c-preload/compiler-wrapper #{compiler} #{asm} " +
 										"-std=#{standard} -c #{optimize} -Wa,-ald " +
-										"-g /tmp/test#{fileid}.#{lang}"
+										"-g #{tmpDir}/test#{fileid}.#{lang}"
 			exec compilecmd,
 				{timeout:10000,maxBuffer: 1024 * 1024*10},
 				(error, stdout, stderr)->
 					if error?
 						# send error message to the client
 						res.json({error:error.toString()})
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+						fs.unlink("#{tmpDir}/test#{fileid}.#{lang}", (err) ->)
+						fs.unlink("test#{fileid}.o", (err) ->)
 					else
 						# parse standard output
 						blocks=decodeCode(stdout,req.body.ccode)
@@ -105,5 +106,5 @@ exports.indexpost = (req, res)->
 						res.json(blocks)
 
 						# clean up
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+						fs.unlink("#{tmpDir}/test#{fileid}.#{lang}", (err) ->)
+						fs.unlink("test#{fileid}.o", (err) ->)

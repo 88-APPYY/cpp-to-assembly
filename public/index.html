@@ -29,11 +29,27 @@
 <!-- This code is taken from http://twitter.github.com/bootstrap/examples/hero.html -->
 <div class="container">
     <!-- Main hero unit for a primary marketing message or call to action -->
-    <div class="hero-unit" id="main">
-        <h1>C/C++ to Assembly v2</h1>
-        <p>
-            Just paste your C or C++ code and see how each line is translated into assembly by gcc (GNU Compiler Collection).
-        </p>
+    <div class="row">
+      <div class="span12">
+        <div class="hero-unit" id="main">
+          <div class="page-header">
+          <h1>C/C++ to Assembly v2
+            <div class="pull-right">
+              <div class="btn-group">
+                <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" id="historyDropdown">
+                  <i class="icon-time"></i> History <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu" aria-labelledby="historyDropdown">
+                  <li><a href="#" class="disabled">Loading...</a></li>
+                </ul>
+              </div>
+              <a href="https://github.com/ynh/cpp-to-assembly" target="_blank" class="btn btn-info">
+                <i class="icon-github icon-white"></i> View on GitHub
+              </a>
+            </div>
+          </h1>
+        </div>
+        <p>Just paste your C or C++ code and see how each line is translated into assembly by gcc (GNU Compiler Collection).</p>
         <p>
             The source code is available on <a href="https://github.com/ynh/cpp-to-assembly">GitHub</a>
         </p>
@@ -71,14 +87,18 @@
         </form>
         <button id="compile" class="btn btn-primary btn-large" data-loading-text="Code is compiling..." autocomplete="off">Translate Code to Assembly</button>
     </div>
+  </div>
     <div id="code" class="row">
     </div>
     <hr>
     <footer>
     <p>
-        &copy; ynh - Powered by Node.js
+        C/C++ to Assembly v2 - &copy; ynh - Powered by Node.js
+        <br>
+        Source code available on <a href="https://github.com/ynh/cpp-to-assembly" target="_blank">GitHub</a>
     </p>
     </footer>
+  </div>
 </div>
 <!-- /container -->
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1.8.1/jquery.min.js"></script>
