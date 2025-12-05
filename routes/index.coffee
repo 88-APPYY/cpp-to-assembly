@@ -70,9 +70,11 @@ exports.indexpost = (req, res)->
 	asm=if req.body.intel_asm then "-masm=intel" else ""
 
 	allowedstandards = [
+		'c99'
+		'c11'
 		'c++11'
 		'c++14'
-		'c99'
+		'c++17'
 	]
 
 	if allowedstandards.indexOf(req.body.standard) > -1
