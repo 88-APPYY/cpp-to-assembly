@@ -1,48 +1,157 @@
 body {
-  padding: 50px;
+  padding: 20px;
   font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
 }
+
+@media (max-width: 767px) {
+  body {
+    padding: 10px;
+  }
+}
+
 a {
   color: #00b7ff;
 }
+
 #connection {
   position: absolute;
   z-index: -9;
 }
+
 #connection svg {
   z-index: -9;
 }
+
 #pconnection {
   position: absolute;
   z-index: -10;
 }
+
 #pconnection svg {
   z-index: -10;
 }
+
 #code {
   position: relative;
 }
+
 #code pre.pglow {
   background: #b8ff79;
 }
+
 #code pre.glow {
   background: #ffee79;
 }
+
 #code pre {
   z-index: 10;
   border: 0;
+  margin: 0;
+  padding: 5px 10px;
 }
+
 #code pre.sh_asm {
   font-size: 12px;
 }
+
+.code-header {
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-bottom: none;
+  padding: 10px 15px;
+  margin: 0;
+}
+
+.code-header h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.copy-btn {
+  margin-top: -5px;
+}
+
 form h4 {
   float: left;
   margin-top: 4px;
   margin-bottom: 15px;
   margin-right: 12px;
 }
+
 pre.sh_asm {
   padding-top: 0px;
   padding-bottom: 0px;
   margin-bottom: 0px;
+}
+
+/* 响应式布局 */
+@media (max-width: 979px) {
+  .hero-unit {
+    padding: 20px;
+  }
+  
+  .hero-unit h1 {
+    font-size: 24px;
+  }
+  
+  #code .span5,
+  #code .span6 {
+    width: 100%;
+    float: none;
+    margin-left: 0;
+    margin-bottom: 20px;
+  }
+  
+  #code .span6 {
+    margin-left: 0;
+  }
+}
+
+/* 页脚样式 */
+footer {
+  margin-top: 30px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+  text-align: center;
+}
+
+footer p {
+  margin: 0;
+  color: #999;
+}
+
+/* 编译按钮样式优化 */
+#compile {
+  margin-top: 15px;
+}
+
+/* 表单样式优化 */
+#compilation-form {
+  margin-bottom: 15px;
+}
+
+#compilation-form .radio,
+#compilation-form .checkbox {
+  margin-bottom: 5px;
+}
+
+#compilation-form select {
+  margin-left: 10px;
+}
+
+/* 错误提示样式优化 */
+#error {
+  margin-bottom: 15px;
+}
+
+/* 代码区域样式优化 */
+#ccode {
+  margin-bottom: 15px;
+}
+
+/* 加载示例代码按钮样式优化 */
+#loadcode {
+  margin-left: 10px;
+  margin-bottom: 15px;
 }

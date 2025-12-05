@@ -1,36 +1,42 @@
-cluster = require('cluster')
-numCPUs = require('os').cpus().length
+# Express服务器配置
 
-if cluster.isMaster
-  for i in [1..numCPUs]
-    cluster.fork()
-else
-  express = require('express')
-  routes = require('./routes')
-  http = require('http')
-  path = require('path')
+express = require('express')
+path = require('path')
+fs = require('fs')
 
-  app = express()
+app = express()
+port = process.env.PORT || 8080
 
-  app.configure ()->
-    app.set('port', process.env.PORT || 8080)
-    app.set('views', __dirname + '/views')
-    app.set('view engine', 'ejs')
-    app.use(express.favicon())
-  # app.use(express.logger('dev'))
-    app.use(express.bodyParser())
-    app.use(express.methodOverride())
-    app.use(express.cookieParser('your secret here'))
-    app.use(express.session())
-    app.use(app.router)
-    app.use(require('stylus').middleware(__dirname + '/public'))
-    app.use(express.static(path.join(__dirname, 'public')))
-    app.use routes.error404
+# 视图引擎设置
+app.set 'views', path.join(__dirname, 'views')
+app.set 'view engine', 'ejs'
 
-  #app.configure 'development', ()->
-  #  app.use(express.errorHandler())
+# 中间件配置
+app.use express.logger('dev')
+app.use express.bodyParser()
+app.use express.methodOverride()
+app.use express.static(path.join(__dirname, 'public'))
 
-  app.post '/compile', routes.indexpost
+# 开发环境错误处理
+if 'development' == app.get('env')
+  app.use express.errorHandler()
 
-  http.createServer(app).listen app.get('port'), ()->
-    console.log("Express server listening on port " + app.get('port'))
+# 路由配置
+routes = require('./routes')
+
+# GET / - 显示主页
+app.get '/', (req, res) ->
+  res.sendfile(path.join(__dirname, 'public', 'index.html'))
+
+# POST /compile - 编译代码
+app.post '/compile', routes.indexpost
+
+# 404错误处理
+app.use (req, res, next) ->
+  res.status(404)
+  res.render('404', { title: 'C/C++ to Assembly' })
+
+# 启动服务器
+app.listen port, () ->
+  console.log('Server running at http://localhost:' + port + '/')
+
