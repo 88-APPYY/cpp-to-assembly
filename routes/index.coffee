@@ -95,8 +95,6 @@ exports.indexpost = (req, res)->
 					if error?
 						# send error message to the client
 						res.json({error:error.toString()})
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
 					else
 						# parse standard output
 						blocks=decodeCode(stdout,req.body.ccode)
@@ -104,6 +102,12 @@ exports.indexpost = (req, res)->
 						# send result as json to the client
 						res.json(blocks)
 
-						# clean up
-						fs.unlink("/tmp/test#{fileid}.#{lang}")
-						fs.unlink("test#{fileid}.o")
+					# Clean up temporary files with error handling
+					fs.unlink("/tmp/test#{fileid}.#{lang}", (err) ->
+						if err and err.code != 'ENOENT'
+							console.error("Error deleting temporary file:", err)
+					)
+					fs.unlink("test#{fileid}.o", (err) ->
+						if err and err.code != 'ENOENT'
+							console.error("Error deleting object file:", err)
+					)
