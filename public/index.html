@@ -40,36 +40,85 @@
         <pre id="error" style="display:none" class="alert alert-error">
         </pre>
         <form id="compilation-form" method="post">
-
-            <h4 style="float:left">Paste your own code or</h4>  <div class="btn-group"  style="float:left">
-                <button class="btn dropdown-toggle" data-toggle="dropdown" id="loadcode" autocomplete="off">Load sample code <span class="caret"></span></button>
-                <ul class="dropdown-menu" id="fileselect">
-                  <li><a href="#" data-programm="helloworld" data-lang="c">Hello World C programm</a></li>
-                  <li><a href="#" data-programm="bubble" data-lang="c">C Bubble sort</a></li>
-                  <li><a href="#" data-programm="loop" data-lang="c">Simple loop</a></li>
-                </ul>
-              </div>
-            <textarea name="ccode" id="ccode" style="height: 500px; width: 100%; font-family: monospace;"></textarea>
-            Current compilation command: <code id="compilation_string"></code>
-            <label class="radio">
-            <input type="radio" name="language" id="lang_c" value="c" checked>
-            GNU GCC C </label>
-            <label class="radio">
-            <input type="radio" name="language" id="lang_cpp" value="cpp">GNU GCC C++ </label>
-            <label class="checkbox">
-            <input type="checkbox" value="1" name="optimize"/> Optimize (-O2) works only with simple code</label>
-            <label class="checkbox"><input type="checkbox" value="1" name="arm"/> Use ARM</label>
-            <label class="checkbox"><input type="checkbox" value="1" name="intel_asm"/> Use Intel ASM</label>
-            <label>
-                Compilation standard
-                <select name="standard">
-                    <option value="c99">c99</option>
-                    <option value="c++11">c++11</option>
-                    <option value="c++14">c++14</option>
-                </select>
-            </label>
+            <div class="row">
+                <div class="span6">
+                    <h4>Paste your own code or</h4>
+                </div>
+                <div class="span6">
+                    <div class="btn-group pull-right">
+                        <button class="btn dropdown-toggle" data-toggle="dropdown" id="loadcode" autocomplete="off">
+                            Load sample code <span class="caret"></span>
+                        </button>
+                        <ul class="dropdown-menu" id="fileselect">
+                            <li><a href="#" data-programm="helloworld" data-lang="c">Hello World C program</a></li>
+                            <li><a href="#" data-programm="bubble" data-lang="c">C Bubble sort</a></li>
+                            <li><a href="#" data-programm="loop" data-lang="c">Simple loop</a></li>
+                            <li><a href="#" data-programm="recursion" data-lang="c">Recursion example</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="span12">
+                    <div class="btn-toolbar" style="margin-bottom: 10px;">
+                        <button class="btn btn-small" id="copy-code">Copy</button>
+                        <button class="btn btn-small" id="paste-code">Paste</button>
+                        <button class="btn btn-small btn-danger" id="clear-code">Clear</button>
+                        <button class="btn btn-small btn-info" id="format-code">Format Code</button>
+                    </div>
+                    <textarea name="ccode" id="ccode" style="height: 500px; width: 100%; font-family: monospace; font-size: 14px; line-height: 1.5;"></textarea>
+                </div>
+            </div>
+            <div class="row">
+                <div class="span12">
+                    <h5>Compilation Command Preview:</h5>
+                    <code id="compilation_string" style="display: block; padding: 10px; background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 20px;"></code>
+                </div>
+            </div>
+            <div class="row">
+                <div class="span6">
+                    <label class="radio">
+                        <input type="radio" name="language" id="lang_c" value="c" checked>
+                        GNU GCC C
+                    </label>
+                    <label class="radio">
+                        <input type="radio" name="language" id="lang_cpp" value="cpp">
+                        GNU GCC C++
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" value="1" name="optimize"/> 
+                        Optimize (-O2)
+                    </label>
+                </div>
+                <div class="span6">
+                    <label class="checkbox">
+                        <input type="checkbox" value="1" name="arm"/> 
+                        Use ARM architecture
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" value="1" name="intel_asm"/> 
+                        Use Intel ASM syntax
+                    </label>
+                    <label>
+                        Compilation standard
+                        <select name="standard" class="input-medium">
+                            <option value="c99">C99</option>
+                            <option value="c11">C11</option>
+                            <option value="c++11">C++11</option>
+                            <option value="c++14">C++14</option>
+                            <option value="c++17">C++17</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
         </form>
-        <button id="compile" class="btn btn-primary btn-large" data-loading-text="Code is compiling..." autocomplete="off">Translate Code to Assembly</button>
+        <div class="row">
+            <div class="span12">
+                <button id="compile" class="btn btn-primary btn-large" data-loading-text="Code is compiling..." autocomplete="off">
+                    <i class="icon-refresh icon-spin" style="display:none;"></i> Translate Code to Assembly
+                </button>
+            </div>
+        </div>
     </div>
     <div id="code" class="row">
     </div>
