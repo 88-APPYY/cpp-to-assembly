@@ -6,26 +6,29 @@ if cluster.isMaster
     cluster.fork()
 else
   express = require('express')
+  favicon = require('serve-favicon')
+  methodOverride = require('method-override')
   routes = require('./routes')
   http = require('http')
   path = require('path')
 
   app = express()
 
-  app.configure ()->
-    app.set('port', process.env.PORT || 8080)
-    app.set('views', __dirname + '/views')
-    app.set('view engine', 'ejs')
-    app.use(express.favicon())
+  app.set('port', process.env.PORT || 3000)
+  app.set('views', __dirname + '/views')
+  app.set('view engine', 'ejs')
+  app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')))
   # app.use(express.logger('dev'))
-    app.use(express.bodyParser())
-    app.use(express.methodOverride())
-    app.use(express.cookieParser('your secret here'))
-    app.use(express.session())
-    app.use(app.router)
-    app.use(require('stylus').middleware(__dirname + '/public'))
-    app.use(express.static(path.join(__dirname, 'public')))
-    app.use routes.error404
+  app.use(express.json())
+  app.use(express.urlencoded({ extended: false }))
+  app.use(methodOverride())
+  app.use(require('cookie-parser')('your secret here'))
+  app.use(require('express-session')())
+  app.use(require('stylus').middleware(__dirname + '/public'))
+  app.use(express.static(path.join(__dirname, 'public')))
+  app.use routes.error404
+
+  app.post '/compile', routes.indexpost
 
   #app.configure 'development', ()->
   #  app.use(express.errorHandler())

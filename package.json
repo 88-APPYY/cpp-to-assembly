@@ -7,13 +7,14 @@
     "stop": "forever stop -c coffee app.coffee"
   },
   "dependencies": {
-    "express": "3.0.0rc4",
-    "sys":"*",
-    "forever":"*",
-    "coffee-script":"*",
-    "cluster":"*",
-  
+    "coffee-script": "*",
+    "cookie-parser": "^1.4.7",
     "ejs": "*",
+    "express": "^4.18.2",
+    "express-session": "^1.18.2",
+    "forever": "*",
+    "method-override": "^3.0.0",
+    "serve-favicon": "^2.5.1",
     "stylus": "*"
   }
 }
